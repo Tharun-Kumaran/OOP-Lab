@@ -25,6 +25,11 @@ public class Task1 {
             c.setTitle("Live Temperature"); c.setCreateSymbols(false);
             XYChart.Series<Number,Number> p = new XYChart.Series<>(); p.setName("Temperature (°C)");
             c.getData().add(p);
+            Platform.runLater(() -> {
+                if (p.getNode() != null) p.getNode().setStyle("-fx-stroke: #fba71b;");
+                c.lookupAll(".default-color0.chart-legend-item-symbol")
+                    .forEach(nd -> nd.setStyle("-fx-background-color: #fba71b, white;"));
+            });
 
             Timeline t = new Timeline();
             t.getKeyFrames().add(new KeyFrame(Duration.seconds(1), e -> {
