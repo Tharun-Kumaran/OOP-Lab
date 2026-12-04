@@ -22,22 +22,18 @@ public class Task1 {
         public void start(Stage s) {
             Label nm = new Label("THARUN KUMARAN - 2117250020478"), st = new Label("Status: Stopped");
             LineChart<Number,Number> c = new LineChart<>(new NumberAxis(), new NumberAxis(0,100,10));
-            c.setTitle("Live Temperature and Memory Usage"); c.setCreateSymbols(false);
-            XYChart.Series<Number,Number> p = new XYChart.Series<>(); p.setName("Temp °C");
-            XYChart.Series<Number,Number> q = new XYChart.Series<>(); q.setName("Memory %");
-            c.getData().addAll(p, q);
+            c.setTitle("Live Temperature"); c.setCreateSymbols(false);
+            XYChart.Series<Number,Number> p = new XYChart.Series<>(); p.setName("Temperature (°C)");
+            c.getData().add(p);
 
             Timeline t = new Timeline();
             t.getKeyFrames().add(new KeyFrame(Duration.seconds(1), e -> {
                 try {
                     if (fail) throw new RuntimeException();
-                    Runtime r = Runtime.getRuntime();
                     double x = Math.round((20.0 + rand.nextDouble() * 20.0) * 10.0) / 10.0;
-                    double y = Math.round((r.totalMemory()-r.freeMemory())*1000.0/r.maxMemory())/10.0;
                     p.getData().add(new XYChart.Data<>(n, x));
-                    q.getData().add(new XYChart.Data<>(n, y));
-                    if (p.getData().size() > 20) { p.getData().remove(0); q.getData().remove(0); }
-                    st.setText("Status: Running | Temp = " + x + "°C, Memory = " + y + "%");
+                    if (p.getData().size() > 20) { p.getData().remove(0); }
+                    st.setText("Status: Running | Temperature = " + x + "°C");
                     n++;
                 } catch (Exception ex) { t.stop(); st.setText("Error: Unable to retrieve data."); }
             }));
@@ -46,7 +42,7 @@ public class Task1 {
             Button b1 = new Button("Start"), b2 = new Button("Pause"), b3 = new Button("Stop");
             b1.setOnAction(e -> { t.play(); st.setText("Status: Running"); });
             b2.setOnAction(e -> { t.pause(); st.setText("Status: Paused"); });
-            b3.setOnAction(e -> { t.stop(); p.getData().clear(); q.getData().clear(); n = 1;
+            b3.setOnAction(e -> { t.stop(); p.getData().clear(); n = 1;
                                   st.setText("Status: Stopped"); });
 
             HBox h = new HBox(10, b1, b2, b3); h.setStyle("-fx-alignment:center;");
