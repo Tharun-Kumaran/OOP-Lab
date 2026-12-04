@@ -6,8 +6,7 @@
 // THARUN KUMARAN
 // 2117250020478
 
-import com.sun.management.OperatingSystemMXBean;
-import java.lang.management.ManagementFactory;
+import java.util.Random;
 import javafx.animation.*; import javafx.application.*; import javafx.scene.*;
 import javafx.scene.chart.*; import javafx.scene.control.*; import javafx.scene.layout.*;
 import javafx.stage.*; import javafx.util.*;
@@ -18,14 +17,13 @@ public class Task1 {
     public static class App extends Application {
         int n = 1;
         boolean fail = false;
-        OperatingSystemMXBean os =
-            (OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
+        Random rand = new Random();
 
         public void start(Stage s) {
             Label nm = new Label("THARUN KUMARAN - 2117250020478"), st = new Label("Status: Stopped");
             LineChart<Number,Number> c = new LineChart<>(new NumberAxis(), new NumberAxis(0,100,10));
-            c.setTitle("Live CPU and Memory Usage"); c.setCreateSymbols(false);
-            XYChart.Series<Number,Number> p = new XYChart.Series<>(); p.setName("CPU %");
+            c.setTitle("Live Temperature and Memory Usage"); c.setCreateSymbols(false);
+            XYChart.Series<Number,Number> p = new XYChart.Series<>(); p.setName("Temp °C");
             XYChart.Series<Number,Number> q = new XYChart.Series<>(); q.setName("Memory %");
             c.getData().addAll(p, q);
 
@@ -34,12 +32,12 @@ public class Task1 {
                 try {
                     if (fail) throw new RuntimeException();
                     Runtime r = Runtime.getRuntime();
-                    double x = os.getCpuLoad() * 100; x = x < 0 ? 0 : Math.round(x * 10) / 10.0;
+                    double x = Math.round((20.0 + rand.nextDouble() * 20.0) * 10.0) / 10.0;
                     double y = Math.round((r.totalMemory()-r.freeMemory())*1000.0/r.maxMemory())/10.0;
                     p.getData().add(new XYChart.Data<>(n, x));
                     q.getData().add(new XYChart.Data<>(n, y));
                     if (p.getData().size() > 20) { p.getData().remove(0); q.getData().remove(0); }
-                    st.setText("Status: Running | CPU = " + x + "%, Memory = " + y + "%");
+                    st.setText("Status: Running | Temp = " + x + "°C, Memory = " + y + "%");
                     n++;
                 } catch (Exception ex) { t.stop(); st.setText("Error: Unable to retrieve data."); }
             }));
@@ -54,7 +52,7 @@ public class Task1 {
             HBox h = new HBox(10, b1, b2, b3); h.setStyle("-fx-alignment:center;");
             VBox v = new VBox(10, nm, c, h, st); v.setStyle("-fx-padding:15;-fx-alignment:center;");
             s.setOnCloseRequest(e -> t.stop());
-            s.setTitle("Real-Time Data Visualization");
+            s.setTitle("Real-Time Data Visualization - THARUN KUMARAN - 2117250020478");
             s.setScene(new Scene(v, 700, 500)); s.show();
         }
     }
